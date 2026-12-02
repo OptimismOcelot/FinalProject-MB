@@ -4,13 +4,56 @@
 
 //Un-altered (Same)
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
 using namespace std;
 
 #include "Location.h"
 #include "Mission.h"
+#include "ErrorText.h"
 
+/*
 Mission::Mission(string theCommands) {
     commands = theCommands;
+}
+*/
+
+Mission::Mission(){}
+Mission::Mission(const string& filename){
+    ifstream file(filename);
+    string lines;
+    
+    int count = 0;
+    
+    
+    
+    ofstream clearFile("ValidMissions.txt", ios::trunc);
+    clearFile.close();
+    while (getline(file,lines)) {
+        bool validLine = false;
+        istringstream line(lines);
+        char holder;
+        ofstream ToFile("ValidMissions.txt", ios::app);
+        if (!ToFile) {
+            cerr << RED << "Could not create file." << RESET; 
+            exit(1);
+        }
+        while (line >> holder) {
+            if (holder == '#') break; // skip rest of line if '#' comes in between mission commands
+            else validLine = true;
+            ToFile << holder;
+            
+        }
+        if (validLine) {
+            count++;
+            ToFile << endl;
+        }    
+        ToFile.close();
+        
+    }
+    cout << "Missions loaded: " << count;
 }
 
 bool Mission::isQuit() {

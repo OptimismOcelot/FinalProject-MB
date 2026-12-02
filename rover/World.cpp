@@ -31,71 +31,138 @@ const string RESET = "\033[0m"; // changes text color -> white
 // cerr << RED << "Error Message" << RESET << endl;
 
 
-World::World(){}; 
-World::World(const string &filename) : width(0), height(0){ 
+World::World(){}
+World::World(const string &filename){ 
 //World::World(const string &filename) {
+
     ifstream file(filename);
     if (!file) {
         cerr << RED << "Could not open " << filename << RESET << endl;
         cout << "Ending Program...";
-        exit(1); // stops program entirely
+        exit(1);
     }
 
     string firstLine;
-    getline(file, firstLine); //stores from file upto newline into 'firstLine'
+    getline(file, firstLine);
 
-    istringstream worldInfo(firstLine); // allows extraction - seperated by whitespace 'worldInfo >> "" '
-                                        // standard string will not allow this behavior
-    //int w, h;
-    //int count = 0;
-    //string extra;
-    vector<string> possibleInfo; // vector of strings that may or maynot contain 
-                                 // valid world info
-    vector<int> dimentions;
-    string word; // stores string of ASCII values seperated by 'whitespace' -> 'ASCII = 32'
-                // ie. word will never contain ASCII = 32
-    int count = 0;
-    int test;
-    while (worldInfo >> word) { // true as long as something can be stored into 'word'
-        possibleInfo.push_back(word); // stores that 'word' 
-                                    // values in the last-most -> [last] slot of the vector[last]
-        dimentions[count] = stoi(possibleInfo[count]);
-        
+    istringstream worldInfo(firstLine);
+
+    int count = 0; // a count of how many valid integers were found 
+                    // 
+
+    string extra;
+    vector<string> extraInfo;
+
+    while (worldInfo >> extra) {
+
+        int number;
+        char leftover;
+        istringstream check(extra);
+
+    // Check whether the current item is a whole integer
+        if (check >> number && !(check >> leftover)) {
+  //if (check >> number) {
+  //the above code accecpt 123abc or 123.123 but only stores 123 into 'number'
+  //it may cause problems at plausible decimal widths or heights 
+            if (count == 0) { // if there are no currently valid numbers: count = 0
+                width = number;
+                count++;
+            }
+            else if (count == 1) { // if width was already found, valid nnumbers count = 1
+                height = number;
+                count++;
+            }
+            else {
+                extraInfo.push_back(extra); // values stored here are whole-integers, just extra.
+            }
+        }
+        else {
+            extraInfo.push_back(extra);// Values stored here on not whole-integers
+        }
     }
 
-
-
-
-
-/*
-    if(!(worldInfo >> w >> h)) {
-        cerr << RED << "Missing File Info: Width (WHOLE number) or Height (WHOLE number)"<< RESET << endl;
-        cout << "Ending Program...";
-        exit(1); // stops program entirely
+    if (count < 2) { // are count signifies valid values for world dimention, there MUST be two.
+        cerr << RED << "Missing File Info: Width or Height "
+        << "(WHOLE number)" << RESET << endl;
+        cout    << "Ending Program...";
+        exit(1);
     }
-    if (worldInfo >> extra) {
-        cerr << RED << "Extra World info recieved after posssible valid Width and Height" << RESET << endl;
-        cout << "Recorded Width: " << w << endl;
-        cout << "Recorded Height: " << h << endl;
-        cerr << RED << "Extra Info: "<< extra << RESET << endl;
 
-        cout << "Would you like to ingnore Extra Info and continue -- or quit?" << endl
-        << "Enter 'y' to Continue: ";
+// Display unexpected information
+    if (!extraInfo.empty()) {
+        cerr << RED << "Unexpected World Information Received!" 
+         << RESET << endl;
+
+        cout << "Recorded Width: " << width << endl;
+        cout << "Recorded Height: " << height << endl;
+
+        cerr << RED << "Extra Info: ";
+
+        for (int i = 0; i < extraInfo.size(); i++) {
+            cerr << RESET << extraInfo[i] << " ";
+        }
+
+        cerr << RESET << endl;
+
+        cout << "Would you like to ignore Extra Info and continue " << "-- or quit?" << endl
+             << "Enter 'y' to Continue: ";
+
         char answer;
         cin >> answer;
 
-        if (answer != 'y') {
+        if (answer != 'y') { // allows quitting - as file may contain more flaws
             cout << "Ending Program...";
-            exit(1); // stops program entirely
+            exit(1);
         }
-
     }
-    width = w;
-    height = h;
-*/    
+
+    
+    string nextLine;
+    row = 0;
+    char objects;
+    bool ContainsCharger = false;
+    bool ContainsFalseTerrain = false;
+    while(getline(file, nextLine)){
+        istringstream line(nextLine);
+        col = 0;
+        while (line >> objects){
+            if (objects == 'C') {
+                ContainsCharger = true; // checks that there is 
+                                        // a charger if so this remains true until reset for next mission
+                ChargerX = col; // these save where our first found charger is
+                ChargerY = row; // it is correct because the search starts left most and top most
+            }
+            if (!(objects == '.' || objects == '#' || objects == '~' || objects == 'C' || objects == '*')) {
+                ContainsFalseTerrain = true;
+            }
+            col++;
+        }
+        if (col != width){
+            cerr << RED << "Row " << row << " doesn't contain " << width << " objects" << RESET << endl;
+            cout << "Invalid World Geography" << endl << "Ending program ... ";
+            exit(1);
+        }
+        row++;
+    }
+    if (row != height){
+            cerr << RED << "File doesn't contain " << height << " rows" << RESET << endl;
+            cout << "Invalid World Geography" << endl << "Ending program ... ";
+            exit(1);
+    }
+
+    cout << "Rows (Height): " << row << " and Collumns (Width) : " << col << endl; // personal check - remove
+    if (!(ContainsCharger)) {
+        cerr << RED << "Map does not contain at least one charger!" << RESET << endl;
+        cout << "Ending program ... ";
+        exit(1);
+    }
+    if (ContainsFalseTerrain) {
+        cerr << RED << "Map contains False terrain!" << RESET << endl;
+        cout << "Ending program ... ";
+        exit(1);
+    }
     
 
-    // TODO (will need a different parameter list)
 }
 
 

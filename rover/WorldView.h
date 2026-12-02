@@ -28,6 +28,9 @@ public:
     // TODO: convert between cells and pixels: a cell to the pixel position
     // where it is drawn, and a mouse position to the cell under it.
 
+    Point cellToPixel(int row, int col);
+    Location pixelToCell(Point mouse);
+
 private:
     // References to main's World and Rover, not copies. A reference member
     // has to be set in the constructor's member initializer list (see
@@ -38,8 +41,10 @@ private:
     // ---- PLACEHOLDER: delete these when you write your own draw(). ----
     // They let the default view show a triangle wandering around the
     // window, so you can tell the program is running.
+    /*
     double demoX = 450;         // center of the triangle, in pixels
     double demoY = 300;
     double demoHeading = 0.0;   // direction it faces, in radians (0 = right)
+    */
 };
 #endif //CSCI1300_CS1_WORLDVIEW_H

@@ -17,6 +17,8 @@ using namespace std;
 class World {
     int width;
     int height;
+    int ChargerX, ChargerY;
+    
 
     // Removed : Location chargingStationLocation; (DO NOT ADD BACK - MB)
 
@@ -29,11 +31,17 @@ public:
 
 
 
-
+    int row, col;
     bool isOutOfBounds(Location& location);
     bool isLocationAChargingStation(Location &location);
     int getWidth() { return width;}
     int getHeight() { return height;}
+    int getChargerX() { return ChargerX;}// added for rover states
+    int getChargerY() { return ChargerY;}// added for rover states
+    int getRow() { return row;}
+    int getCol() { return col;}
+    
+
 
     /*Removed or Altered (DO NOT CHANGE BACK - MB):
     World(const int size, Location& chargerLoc);

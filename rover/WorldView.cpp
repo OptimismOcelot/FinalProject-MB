@@ -13,6 +13,7 @@ using namespace std;
 #include "graphics/Triangle.h"
 #include "graphics/Text.h"
 #include "WorldView.h"
+#include "World.h"
 
 // The part after the colon is a member initializer list. It sets world and
 // rover before the constructor body runs, which is the only way to set a
@@ -21,7 +22,36 @@ WorldView::WorldView(World& theWorld, Rover& theRover)
     : world(theWorld), rover(theRover) {
 }
 
+Point WorldView::cellToPixel(int row, int col) { // for cell placement
+    row = 0;
+    col = 0;
+    for (int i = row; i < ) {
+
+    }
+}
+/*
+WorldView::pixelToCell() { // for goal creation
+
+}
+*/
+
 void WorldView::draw(Window& window) {
+    int PanelWidth = 20; // unknown units
+    int CellWidth = (window.getWidth() - PanelWidth)/ world.getCol();
+    int CellHeight = window.getHeight() / world.getRow();
+
+
+
+    Text mouse("", Point(60, 310), Color::LightGray);
+    mouse.setText("Mouse: " + std::to_string(window.getMouseX()) + ", "
+                      + std::to_string(window.getMouseY()));
+    mouse.draw(window);
+    double w = window.getWidth();
+    double h = window.getHeight();
+
+
+
+/*
     // TODO: draw everything. Replace ALL of the code below with your own.
     //
     // PLACEHOLDER: a triangle wanders randomly around the window so you can
@@ -37,17 +67,17 @@ void WorldView::draw(Window& window) {
     // Bounce off the edges of the window.
     double margin = 20;
     const double PI = 3.14159265358979;
-/*
-    if (demoX < margin || demoX > window.getWidth() - margin) {
 
-        demoHeading = PI - demoHeading;
-        demoX = max(margin, min(demoX, window.getWidth() - margin));
-    }
-    if (demoY < margin || demoY > window.getHeight() - margin) {
-        demoHeading = -demoHeading;
-        demoY = max(margin, min(demoY, window.getHeight() - margin));
-    }
-*/
+    // if (demoX < margin || demoX > window.getWidth() - margin) {
+
+    //     demoHeading = PI - demoHeading;
+    //     demoX = max(margin, min(demoX, window.getWidth() - margin));
+    // }
+    // if (demoY < margin || demoY > window.getHeight() - margin) {
+    //     demoHeading = -demoHeading;
+    //     demoY = max(margin, min(demoY, window.getHeight() - margin));
+    // }
+
     const double HALF_PI = PI / 2;
     const double EPS = 1e-6;
 double w = window.getWidth();
@@ -92,5 +122,6 @@ if (hit) {
     
     Triangle demoTriangle(nose, backLeft, backRight, Color::Orange);
     demoTriangle.setOutlineColor(Color::Pink);
-    demoTriangle.draw(window);
+    demoTriangle.draw(window); 
+*/    
 }

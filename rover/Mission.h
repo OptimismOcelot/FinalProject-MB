@@ -17,7 +17,10 @@ class Mission {
     int numSuccessfulCommands = 0;
 
 public:
-    Mission(string theCommands);
+    Mission(); // Added
+    //Mission(string theCommands);
+    Mission(const string& filename);
+
     bool isQuit();
     string getStatus();
     string getCommands();

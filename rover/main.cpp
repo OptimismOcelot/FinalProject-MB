@@ -25,22 +25,27 @@ int main() {
     const int WINDOW_WIDTH = 900;
     const int WINDOW_HEIGHT = 600;
 
-    // TODO: load the world from world.txt.
-    //~~~~~Minimal Addition: opens world from ~~~~~~~~~
-    //~~~~~Text file~~~~~~~~~~~~
+            // TODO: load the world from world.txt.
+            //~~~~~Minimal Addition: opens world from ~~~~~~~~~
+            //~~~~~Text file~~~~~~~~~~~~
     cout << "Enter Text-File which contains world Parameters: ";
-    string Input_File;
-    cin >> Input_File;
-    World mars (Input_File);
+    string Parameters_File;
+    cin >> Parameters_File;
+    World mars (Parameters_File);
 
-    //cout << "World height is: " << mars.getHeight() << endl;
-    //cout << "World height is: " << mars.getWidth() << endl;
+            //cout << "World height is: " << mars.getHeight() << endl;
+            //cout << "World height is: " << mars.getWidth() << endl;
 
-    Location startingLocation{0, 0}; //Changing starting 
-    //                                  based off world text
-    Rover rover(mars, startingLocation, Direction::EAST, 40);
+            Location startingLocation{0, 0}; //Changing starting 
+            //                                  based off world text
+            Rover rover(mars, startingLocation, Direction::EAST, 40);
 
-    // TODO: load the missions from missions.txt.
+            // TODO: load the missions from missions.txt.
+            
+    cout << "Enter Text-File which contains Mission Commands: ";
+    string Mission_File;
+    cin >> Mission_File;
+    Mission mission(Mission_File);
 
     Window window(WINDOW_WIDTH, WINDOW_HEIGHT, "Rover Expedition");
     WorldView view(mars, rover);
