@@ -5,16 +5,17 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
-using namespace std;
+
 
 #include "graphics/Window.h"
 #include "graphics/Color.h"
 #include "graphics/Point.h"
+#include "graphics/Rectangle.h"
 #include "graphics/Triangle.h"
 #include "graphics/Text.h"
 #include "WorldView.h"
 #include "World.h"
-
+using namespace std;
 // The part after the colon is a member initializer list. It sets world and
 // rover before the constructor body runs, which is the only way to set a
 // reference member.
@@ -22,32 +23,91 @@ WorldView::WorldView(World& theWorld, Rover& theRover)
     : world(theWorld), rover(theRover) {
 }
 
-Point WorldView::cellToPixel(int row, int col) { // for cell placement
-    row = 0;
-    col = 0;
-    for (int i = row; i < ) {
 
-    }
-}
 /*
 WorldView::pixelToCell() { // for goal creation
 
 }
 */
-
 void WorldView::draw(Window& window) {
-    int PanelWidth = 20; // unknown units
-    int CellWidth = (window.getWidth() - PanelWidth)/ world.getCol();
-    int CellHeight = window.getHeight() / world.getRow();
+    
+    double Avaliable_Panel_Space = 250.0; // in pixels (Width)
+    double CellBoarder = 2.0; // in pixels
+    double CellWidth = (window.getWidth() - Avaliable_Panel_Space) / world.getCol();
+    //double CellHeight = window.getHeight() / world.getRow();
+    double CellHeight = CellWidth; // for square cells
+    
 
 
+    for (int j = 0; j < world.getRow(); j++) {
+        for (int i = 0; i < world.getCol(); i++) {
+            // i = char's inside rows; significant to x
+            // j = rows in vector; significant to y
+            Color CellColor;
+            double CellTop = (j*CellHeight + CellBoarder*j + CellBoarder);
+            double CellLeft = (i*CellWidth + CellBoarder*i + CellBoarder);
+            double CellCenterX = CellLeft + CellWidth / 2.0;
+            double CellCenterY = CellTop + CellHeight / 2.0;
+            switch(world.getTerrain(j, i)) {
+                case '.': 
+                
+                case 'C': 
+                     
+                case '#': 
+                    
+                case '*':
+                    CellColor = Color::Green;
+                    break;
+                case '~':
+                    CellColor = Color::Yellow;
+                    break;
+            }
 
+            
+            Rectangle box(
+                Point(
+                    CellLeft,
+                    CellTop
+                ),
+                CellWidth, CellHeight, CellColor
+            );
+            // Above code leaves blank spaces like the outline code below
+            //box.setOutlineColor(Color::Black);
+            box.draw(window);
+            if (world.getTerrain(j, i) == 'C') {
+                //Letter Center X = [(Scale * 7) / 2] : {getWidth() is lagging} 
+                //Letter Center Y = [(Scale * 9) / 2] : Same Here
+                Text C(
+                    "C", 
+                    Point (CellCenterX - (21/2), CellCenterY - (27/2)), 
+                    Color::Gray, 3
+                );
+                C.draw(window);
+            }
+            if (world.getTerrain(j, i) == '#') {
+                Text R(
+                    "R",
+                    Point (CellCenterX - (21/2), CellCenterY - (27/2)),
+                    Color::Black, 3
+                );
+                R.draw(window);
+            }
+            if (world.getTerrain(j, i) == '*' && world.getHasScanned(j, i)) {
+            
+                Text DigSite(
+                    "{ }",
+                    Point (CellCenterX - (25), CellCenterY - (27/2)),
+                    Color::Black, 3
+                );
+                DigSite.draw(window);
+            }
+        }
+    }
+    
     Text mouse("", Point(60, 310), Color::LightGray);
     mouse.setText("Mouse: " + std::to_string(window.getMouseX()) + ", "
                       + std::to_string(window.getMouseY()));
     mouse.draw(window);
-    double w = window.getWidth();
-    double h = window.getHeight();
 
 
 

@@ -8,6 +8,7 @@
 #include "Location.h"
 #include "Mission.h"
 #include "World.h"
+#include <vector>
 
 
 class Rover {
@@ -31,7 +32,7 @@ private:
     Location location;
     Direction heading;
     int batteryLevel;
-    World world;
+    World &world;
 
     string directionToString(Direction direction);
     bool isAtLocation(Location& position);
@@ -42,6 +43,9 @@ private:
     bool goForward();
     bool charge();
     bool scan();
+    bool goBackward();
+    bool takePhoto();
+    bool drill();
 
     bool executeCommand(char command);
     void printCommandStatus(char command, bool wasSuccessful);
@@ -57,7 +61,8 @@ public:
 
     string toString();
 
-    void executeMission(Mission &mission);
+    void executeMission(Mission &missions); 
+
 };
 
 #endif //CSCI1300_CS1_ROVER_H

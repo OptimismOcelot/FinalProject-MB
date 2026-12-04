@@ -31,7 +31,9 @@ string Rover::directionToString(Direction direction) {
     return "UNKNOWN";
 }
 
-Rover::Rover(World& mars, Location initialLocation, Direction initialHeading, int initialBatteryLevel) {
+Rover::Rover(World& mars, Location initialLocation, Direction initialHeading, int initialBatteryLevel) 
+    : location(initialLocation), heading(initialHeading), batteryLevel(initialBatteryLevel),
+    world(mars){
     world = mars; //added (likely in place of void function)
     location = initialLocation;
     heading = initialHeading;
@@ -80,6 +82,47 @@ bool Rover::scan() {
     if (batteryLevel < SCAN_COST)
         return false;
     batteryLevel -= SCAN_COST;
+
+    world.setHasScanned(location.getY(), location.getX());
+
+    return true;
+}
+bool Rover::goBackward () {
+    if (batteryLevel < BACKWARD_COST) {
+        return false;
+    }
+    Location nextPossibleLocation = location;
+    switch (heading) {
+        case Direction::NORTH: nextPossibleLocation.incY();   // y increases to the south
+            // MB : A change to make top-left (0,0) - I think atleast
+            break;
+        case Direction::SOUTH: nextPossibleLocation.decY(); // also changed
+            break;
+        case Direction::EAST: nextPossibleLocation.decX();
+            break;
+        case Direction::WEST: nextPossibleLocation.incX();
+            break;
+        }
+
+    if (world.isOutOfBounds(nextPossibleLocation)) {
+        return false; // command failed, tried to move outside world boundaries
+    }
+    location = nextPossibleLocation;
+    batteryLevel -= BACKWARD_COST;
+    return true;
+}
+bool Rover::takePhoto () {
+    if (batteryLevel < PHOTO_COST) {
+        return false;
+    }
+    batteryLevel -= PHOTO_COST;
+    return true;
+}
+bool Rover::drill () {
+    if (batteryLevel < DRILL_COST) {
+        return false;
+    }
+    batteryLevel -= DRILL_COST;
     return true;
 }
 
@@ -138,11 +181,25 @@ bool Rover::goForward() {
 bool Rover::executeCommand(const char command) {
     bool wasSuccessful = false;
     switch (command) {
+        /* 
         case COMMAND_FORWARD: wasSuccessful = goForward(); break;
         case COMMAND_LEFT: wasSuccessful = turnLeft(); break;
         case COMMAND_RIGHT: wasSuccessful = turnRight(); break;
         case COMMAND_SCAN: wasSuccessful = scan(); break;
         case COMMAND_CHARGE: wasSuccessful = charge(); break;
+        default:
+            cout << "Command " << command << " failed. Invalid command."<< endl;
+            return false;
+        */   
+        case COMMAND_FORWARD: wasSuccessful = goForward(); break;
+        case COMMAND_LEFT: wasSuccessful = turnLeft(); break;
+        case COMMAND_RIGHT: wasSuccessful = turnRight(); break;
+        case COMMAND_SCAN: wasSuccessful = scan(); break;
+        case COMMAND_CHARGE: wasSuccessful = charge(); break;
+        case COMMAND_BACKWARD: wasSuccessful = goBackward(); break;
+        case COMMAND_PHOTOGRAPH: wasSuccessful = takePhoto(); break;
+        case COMMAND_DRILL: wasSuccessful = drill(); break;
+
         default:
             cout << "Command " << command << " failed. Invalid command."<< endl;
             return false;
@@ -153,7 +210,7 @@ bool Rover::executeCommand(const char command) {
 
 void Rover::executeMission(Mission& mission) {
     bool goalReached = false;
-    for (char command: mission.getCommands()) {
+    for (char command : mission.getCommands()) {
         bool successful = executeCommand(command);
         if (successful) {
             mission.incrementSuccessfulCommandCount();

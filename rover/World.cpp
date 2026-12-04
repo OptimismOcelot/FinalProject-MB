@@ -64,6 +64,16 @@ World::World(const string &filename){
   //if (check >> number) {
   //the above code accecpt 123abc or 123.123 but only stores 123 into 'number'
   //it may cause problems at plausible decimal widths or heights 
+            if (number < 1 || number > 20 && count == 0) {
+                cerr << RED << "Area is not between 1 & 20 units Wide" << RESET << endl;
+                cout << "Ending Program ...";
+                exit(1);
+            }
+            if (number < 1 || number > 20 && count == 1) {
+                cerr << RED << "Area is not between 1 & 20 units Tall" << RESET << endl;
+                cout << "Ending Program .. ";
+                exit(1);
+            }
             if (count == 0) { // if there are no currently valid numbers: count = 0
                 width = number;
                 count++;
@@ -121,21 +131,34 @@ World::World(const string &filename){
     row = 0;
     char objects;
     bool ContainsCharger = false;
-    bool ContainsFalseTerrain = false;
     while(getline(file, nextLine)){
         istringstream line(nextLine);
+        vector<char> terrainRow;
         col = 0;
+
         while (line >> objects){
+            /*
             if (objects == 'C') {
                 ContainsCharger = true; // checks that there is 
                                         // a charger if so this remains true until reset for next mission
                 ChargerX = col; // these save where our first found charger is
                 ChargerY = row; // it is correct because the search starts left most and top most
             }
+            */
+            if (objects == 'C' && !ContainsCharger) {
+            // Once we find our first charger we can never set a new starting location
+                ChargerX = col;
+                ChargerY = row;
+                ContainsCharger = true;
+            }
             if (!(objects == '.' || objects == '#' || objects == '~' || objects == 'C' || objects == '*')) {
-                ContainsFalseTerrain = true;
+                
+                cerr << RED << "Map contains False terrain!" << RESET << endl;
+                cout << "Ending program ... ";
+                exit(1);
             }
             col++;
+            terrainRow.push_back(objects);
         }
         if (col != width){
             cerr << RED << "Row " << row << " doesn't contain " << width << " objects" << RESET << endl;
@@ -143,6 +166,8 @@ World::World(const string &filename){
             exit(1);
         }
         row++;
+        terrain.push_back(terrainRow);
+        
     }
     if (row != height){
             cerr << RED << "File doesn't contain " << height << " rows" << RESET << endl;
@@ -156,15 +181,41 @@ World::World(const string &filename){
         cout << "Ending program ... ";
         exit(1);
     }
-    if (ContainsFalseTerrain) {
-        cerr << RED << "Map contains False terrain!" << RESET << endl;
-        cout << "Ending program ... ";
-        exit(1);
-    }
-    
+    gridScanned.assign(row, vector<bool>(col, false));
 
 }
 
+char World::getTerrain(int row, int col) {
+    return terrain.at(row).at(col);
+}
+
+bool World::getHasScanned(int row, int col) {
+    return gridScanned.at(row).at(col);
+}
+void World::setHasScanned(int row, int col) {
+    /*gridScanned.at(row).at(col) = true;
+    gridScanned.at(row-1).at(col) = true;
+    gridScanned.at(row+1).at(col) = true;
+    gridScanned.at(row).at(col-1) = true;
+    gridScanned.at(row).at(col+1) = true;
+    gridScanned.at(row+1).at(col+1) = true;
+    gridScanned.at(row-1).at(col-1) = true;
+    gridScanned.at(row-1).at(col+1) = true;
+    gridScanned.at(row+1).at(col-1) = true;*/
+
+    for (int dr = -1; dr <= 1; dr++) {
+        for (int dc = -1; dc <= 1; dc++) {
+            const int scanRow = row + dr;
+            const int scanCol = col + dc;
+
+            if (scanRow >= 0 && scanRow < height &&
+                scanCol >= 0 && scanCol < width) {
+                gridScanned.at(scanRow).at(scanCol) = true;
+            }
+        }
+    }
+
+}
 
 bool World::isOutOfBounds(Location& location) {
     return !location.isWithinBounds(width, height);

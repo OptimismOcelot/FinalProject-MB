@@ -6,6 +6,7 @@
 #define CSCI1300_CS1_MISSION_H
 
 #include <string> // added
+#include <vector> // added - for missions
 #include "Location.h" // added
 using namespace std; // added
 
@@ -15,13 +16,18 @@ class Mission {
     string commands;
     bool goalReached = false;
     int numSuccessfulCommands = 0;
+    vector<string> missions;
+
 
 public:
     Mission(); // Added
-    //Mission(string theCommands);
+    /*
+    Mission(string theCommands);
+    */
     Mission(const string& filename);
 
     bool isQuit();
+    vector<vector<char>> &getMissions(); // added - why: 
     string getStatus();
     string getCommands();
     Location& getGoal();

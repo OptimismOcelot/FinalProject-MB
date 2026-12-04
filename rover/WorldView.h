@@ -28,7 +28,7 @@ public:
     // TODO: convert between cells and pixels: a cell to the pixel position
     // where it is drawn, and a mouse position to the cell under it.
 
-    Point cellToPixel(int row, int col);
+    Point cellToPixel(int row, int col, const Window& window);
     Location pixelToCell(Point mouse);
 
 private:

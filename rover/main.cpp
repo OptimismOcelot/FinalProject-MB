@@ -9,8 +9,8 @@
 //
 
 #include <iostream>
-using namespace std;
 
+using namespace std;
 #include "graphics/Window.h"
 #include "graphics/Color.h"
 
@@ -36,8 +36,11 @@ int main() {
             //cout << "World height is: " << mars.getHeight() << endl;
             //cout << "World height is: " << mars.getWidth() << endl;
 
-            Location startingLocation{0, 0}; //Changing starting 
-            //                                  based off world text
+            Location startingLocation{
+                mars.getChargerX(),
+                mars.getChargerY()
+            };
+            
             Rover rover(mars, startingLocation, Direction::EAST, 40);
 
             // TODO: load the missions from missions.txt.
@@ -47,11 +50,17 @@ int main() {
     cin >> Mission_File;
     Mission mission(Mission_File);
 
+    cout << endl << "Starting X: " << mars.getChargerX();
+    cout << endl << "Starting Y: " << mars.getChargerY();
+
     Window window(WINDOW_WIDTH, WINDOW_HEIGHT, "Rover Expedition");
     WorldView view(mars, rover);
 
+
+    //where the actual shit happens!!!!
     while (window.isOpen()) {
         // 1. Update: read input and change the program's state.
+        //rover.
         if (window.wasKeyPressed(Key::Escape)) {
             window.close();
         }

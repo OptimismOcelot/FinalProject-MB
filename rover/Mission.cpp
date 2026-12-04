@@ -23,15 +23,21 @@ Mission::Mission(string theCommands) {
 Mission::Mission(){}
 Mission::Mission(const string& filename){
     ifstream file(filename);
+    if (!file) {
+        cerr << RED << "Could not open " << filename << RESET << endl;
+        cout << "Ending Program...";
+        exit(1);
+    }
     string lines;
     
     int count = 0;
     
     
     
-    ofstream clearFile("ValidMissions.txt", ios::trunc);
-    clearFile.close();
+    // ofstream clearFile("ValidMissions.txt", ios::trunc);
+    // clearFile.close();
     while (getline(file,lines)) {
+        /*
         bool validLine = false;
         istringstream line(lines);
         char holder;
@@ -51,7 +57,30 @@ Mission::Mission(const string& filename){
             ToFile << endl;
         }    
         ToFile.close();
-        
+        */
+        bool validLine = false;
+        istringstream line(lines);
+        char command;
+        //vector<char> missionLine;
+        string missionLine;
+        while (line >> command) {
+            if (command == '#') break; // skip rest of line if '#' comes in between mission commands
+            else {
+                validLine = true;
+                missionLine.push_back(command);
+            }
+            
+        }
+        Mission::missions.push_back(missionLine);
+        if (validLine) {
+            count++;
+        }
+    }
+
+    if (count == 0) {
+        cerr << RED << filename << " has no valid missions" << RESET << endl; 
+        cout << "Ending program...";
+        exit(1);
     }
     cout << "Missions loaded: " << count;
 }
@@ -72,6 +101,7 @@ string Mission::getStatus() {
 string Mission::getCommands() {
     return commands;
 }
+
 
 Location &Mission::getGoal() {
     return goal;

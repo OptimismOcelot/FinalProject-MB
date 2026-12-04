@@ -28,6 +28,12 @@ int main() {
     Text hello("Hello, world!", Point(60, 260), Color::White, 3);
     Text mouse("", Point(60, 310), Color::LightGray);
 
+    /*
+    Text mouse("", Point(60, 310), Color::LightGray);
+    mouse.setText("Mouse: " + std::to_string(window.getMouseX()) + ", "
+                      + std::to_string(window.getMouseY()));
+    */
+
     while (window.isOpen()) {
         mouse.setText("Mouse: " + std::to_string(window.getMouseX()) + ", "
                       + std::to_string(window.getMouseY()));

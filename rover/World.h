@@ -19,7 +19,9 @@ class World {
     int height;
     int ChargerX, ChargerY;
     
-
+    vector<vector<char>> terrain;
+    vector<vector<bool>> gridScanned; // tracks if a row and collom have been scannded
+    
     // Removed : Location chargingStationLocation; (DO NOT ADD BACK - MB)
 
 public:
@@ -30,8 +32,10 @@ public:
     World(const string& filename);
 
 
-
     int row, col;
+    bool getHasScanned(int row, int col);
+    void setHasScanned(int row, int col);
+    char getTerrain(int row, int col);
     bool isOutOfBounds(Location& location);
     bool isLocationAChargingStation(Location &location);
     int getWidth() { return width;}
@@ -40,7 +44,6 @@ public:
     int getChargerY() { return ChargerY;}// added for rover states
     int getRow() { return row;}
     int getCol() { return col;}
-    
 
 
     /*Removed or Altered (DO NOT CHANGE BACK - MB):
